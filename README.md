@@ -1,0 +1,64 @@
+# Okos Kaland 🤖🏝️
+
+Játékos, **olvasás nélkül is használható** oktató webalkalmazás 1. osztályosoknak.
+Minden feladatot Robi, a kis robot hangosan felolvas (magyar beszédszintézis), a navigáció képekkel és ikonokkal történik.
+
+- **Számok Birodalma** – számlálás, összeadás, kivonás, kisebb/nagyobb/egyenlő (krokodilos), hiányzó szám. Végtelenített generátor, 10-es vagy 20-as számkör.
+- **Felfedezők Világa** – 36 kérdés: állatvilág, évszakok és időjárás, égitestek, közlekedés, mindennapok.
+- **Okosító Akadémia** – 5 interaktív tanító modul (pillangó fejlődése, színkeverés, óra, kenyér, évszakok), mindegyik után gyakorló kérdésekkel.
+- **Jutalmak** – minden jó válasz 1 csillag, minden 5 csillag után kincsesláda és új matrica a matricaalbumba.
+- **Szülői sarok** – a jobb felső lakatot **3 másodpercig nyomva tartva** nyílik meg: becenév, számkör, felolvasási sebesség, haladás nullázása.
+
+## Adatvédelem
+
+- Nincs szerver, nincs adatbázis, nincs API-kulcs, nincs követőkód, nincs külső betűtípus.
+- A becenév és a haladás **csak az adott eszköz böngészőjének `localStorage`-ában** tárolódik, a forráskódban semmilyen személyes adat nem szerepel.
+- A hang a böngésző beépített Web Speech API-jával és Web Audio API-jával készül.
+
+## Helyi futtatás
+
+Kell hozzá [Node.js](https://nodejs.org/) 20 vagy újabb.
+
+```bash
+npm install      # első alkalommal; létrehozza a package-lock.json-t is (ezt érdemes commitolni)
+npm run dev      # fejlesztői szerver: http://localhost:5173
+npm run build    # éles build a dist/ mappába
+npm run preview  # a build kipróbálása
+```
+
+## Közzététel GitHub Pages-en
+
+1. Hozz létre egy **publikus** GitHub repót (pl. `okos-kaland`), és töltsd fel ide a projektet a `main` ágra:
+   ```bash
+   git init
+   git add .
+   git commit -m "Okos Kaland"
+   git branch -M main
+   git remote add origin https://github.com/<felhasznalonev>/okos-kaland.git
+   git push -u origin main
+   ```
+2. A repóban: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. A `main` ágra történő minden push után a `.github/workflows/deploy.yml` automatikusan buildel és publikál
+   (az **Actions** fülön követhető).
+4. Az alkalmazás címe: `https://<felhasznalonev>.github.io/okos-kaland/`
+
+A `vite.config.ts`-ben a `base: './'` beállítás miatt bármilyen repónévvel működik.
+
+## Tipp tablethez
+
+- Androidon ellenőrizd, hogy telepítve van-e a magyar hang: *Beállítások → Szövegfelolvasás → Google beszédszolgáltatás → magyar hangadatok*.
+- Chrome-ban a menü **„Hozzáadás a kezdőképernyőhöz”** pontjával teljes képernyős, appszerű ikont kapsz.
+
+## Projektstruktúra
+
+```
+src/
+  App.tsx                 nézetváltás, csillag/láda logika, globális állapot
+  hooks/useHungarianSpeech.ts   magyar TTS (rate 0.9, pitch 1.1)
+  audio/sfx.ts            szintetizált hangeffektek (Web Audio)
+  state/                  reducer + localStorage mentés, GameContext
+  data/                   matekgenerátor, kérdésbank, tanító modulok, matricák
+  components/             Robi, kártyák, kvízmotor, óra, láda, szülői sarok…
+  lessons/                interaktív tanító fázisok
+  screens/                Start, Térkép, 3 sziget, Album
+```
