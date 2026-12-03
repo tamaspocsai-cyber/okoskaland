@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useGame } from '../state/GameContext';
 import { speak, useHungarianSpeech } from '../hooks/useHungarianSpeech';
 import { KNOWLEDGE_COUNT } from '../data/knowledgeBank';
+import { LOGIC_COUNTS } from '../data/logicGenerator';
 
 /** Szülői sarok – felnőtteknek szóló, szöveges beállítások. */
 export function ParentCorner({ onClose }: { onClose: () => void }) {
@@ -103,7 +104,11 @@ export function ParentCorner({ onClose }: { onClose: () => void }) {
               Csillagok: <b>{state.progress.stars}</b> · Kinyitott ládák: <b>{state.progress.chestsOpened}</b> · Matricák:{' '}
               <b>{state.progress.stickers.length}</b>
             </p>
-            <p className="mt-1">Feladatbank: {KNOWLEDGE_COUNT} műveltségi kérdés, végtelen matekgenerátor, 5 tanító modul.</p>
+            <p className="mt-1">
+              Feladatbank: {KNOWLEDGE_COUNT} műveltségi kérdés, végtelen matekgenerátor (10 feladattípus), 5 tanító modul,
+              Fejtörő Hegy ({LOGIC_COUNTS.oddone} kakukktojás, {LOGIC_COUNTS.riddle} találós/beugratós kérdés, végtelen
+              mintázat-, sudoku-, árnyék- és memóriafeladat). A 🔥 feladatok első próbálkozásra 2 csillagot érnek.
+            </p>
           </div>
 
           <div>

@@ -3,10 +3,11 @@
 Játékos, **olvasás nélkül is használható** oktató webalkalmazás 1. osztályosoknak.
 Minden feladatot Robi, a kis robot hangosan felolvas (magyar beszédszintézis), a navigáció képekkel és ikonokkal történik.
 
-- **Számok Birodalma** – számlálás, összeadás, kivonás, kisebb/nagyobb/egyenlő (krokodilos), hiányzó szám. Végtelenített generátor, 10-es vagy 20-as számkör.
-- **Felfedezők Világa** – 36 kérdés: állatvilág, évszakok és időjárás, égitestek, közlekedés, mindennapok.
+- **Számok Birodalma** – számlálás, összeadás, kivonás, kisebb/nagyobb/egyenlő (krokodilos), hiányzó szám, és 🔥 nehezebb feladatok: hiányzó tag (3 + ? = 7), kétlépéses történetek, képes egyenletek (🍎 + 🍎 = 6 → 🍎 = ?), krokodil fejszámolással (3 + 4 ? 6), ugráló számsorok (kettesével, ötösével, visszafelé). Végtelenített generátor, 10-es vagy 20-as számkör.
+- **Felfedezők Világa** – 56 kérdés: állatvilág, évszakok és időjárás, égitestek, közlekedés, mindennapok, 🔥 beugratós igaz/hamis és „Melyik NEM…?” kérdések magyarázattal.
 - **Okosító Akadémia** – 5 interaktív tanító modul (pillangó fejlődése, színkeverés, óra, kenyér, évszakok), mindegyik után gyakorló kérdésekkel.
-- **Jutalmak** – minden jó válasz 1 csillag, minden 5 csillag után kincsesláda és új matrica a matricaalbumba.
+- **Fejtörő Hegy** 🔥 – mintázat folytatása, képes sudoku (3×3 és 4×4), árnyékkereső, memóriajáték („Mi tűnt el?”), 17 kakukktojás és 18 találós/beugratós/logikai kérdés, megoldás utáni magyarázattal.
+- **Jutalmak** – minden jó válasz 1 csillag; a 🔥 feladatok első próbálkozásra 2 csillagot érnek (hiba után 1-et, igaz/hamis kérdésnél 0-t, hogy ne érje meg találgatni). Minden 5 csillag után kincsesláda és új matrica a matricaalbumba.
 - **Szülői sarok** – a jobb felső lakatot **3 másodpercig nyomva tartva** nyílik meg: becenév, számkör, felolvasási sebesség, haladás nullázása.
 
 ## Adatvédelem

@@ -11,6 +11,7 @@ const TILE_BG = [
   'from-indigo-200 to-violet-300',
   'from-red-200 to-orange-300',
   'from-pink-200 to-rose-300',
+  'from-orange-300 to-red-400',
   'from-lime-200 to-emerald-300',
 ];
 
@@ -27,7 +28,7 @@ export function ExploreScreen() {
     return (
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6">
         {TOPICS.map((t, i) => (
-          <BigTile key={t.topic} emoji={t.emoji} label={t.label} bg={TILE_BG[i]} onClick={() => setTopic(t.topic)} />
+          <BigTile key={t.topic} hard={t.hard} emoji={t.emoji} label={t.label} bg={TILE_BG[i]} onClick={() => setTopic(t.topic)} />
         ))}
       </div>
     );

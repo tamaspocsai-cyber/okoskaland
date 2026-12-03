@@ -4,6 +4,7 @@ export interface Flight {
   id: number;
   x: number;
   y: number;
+  delay?: number;
 }
 
 /** Repülő aranycsillag a megfogott kártyától a felső számlálóig. */
@@ -28,7 +29,7 @@ function FlyingStar({ flight, target, onDone }: { flight: Flight; target: RefObj
           opacity: 1,
         },
       ],
-      { duration: 1000, easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'forwards' },
+      { duration: 1000, delay: flight.delay ?? 0, easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'forwards' },
     );
     anim.onfinish = onDone;
     return () => anim.cancel();

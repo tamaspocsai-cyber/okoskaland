@@ -15,6 +15,20 @@ export function shuffle<T>(arr: readonly T[]): T[] {
   return a;
 }
 
+/** Végtelen pakli: összekevert sorrend, ismétlés csak ha minden elfogyott (és nem kétszer egymás után). */
+export function cycleDeck<T>(items: readonly T[]): () => T {
+  let deck: T[] = [];
+  let last: T | undefined;
+  return () => {
+    if (deck.length === 0) {
+      deck = shuffle(items);
+      if (deck.length > 1 && deck[deck.length - 1] === last) deck.unshift(deck.pop()!);
+    }
+    last = deck.pop()!;
+    return last;
+  };
+}
+
 let counter = 0;
 export function uid(prefix = 'q') {
   counter += 1;

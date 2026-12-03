@@ -31,7 +31,7 @@ export const defaultState: AppState = {
 };
 
 export type Action =
-  | { type: 'ADD_STAR' }
+  | { type: 'ADD_STAR'; amount?: number }
   | { type: 'OPEN_CHEST'; stickerId: string }
   | { type: 'SET_SETTINGS'; settings: Partial<Settings> }
   | { type: 'RESET_PROGRESS' };
@@ -39,7 +39,7 @@ export type Action =
 export function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'ADD_STAR':
-      return { ...state, progress: { ...state.progress, stars: state.progress.stars + 1 } };
+      return { ...state, progress: { ...state.progress, stars: state.progress.stars + (action.amount ?? 1) } };
     case 'OPEN_CHEST': {
       const stickers = state.progress.stickers.includes(action.stickerId)
         ? state.progress.stickers

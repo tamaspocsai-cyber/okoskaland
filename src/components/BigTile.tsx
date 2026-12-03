@@ -9,10 +9,12 @@ interface Props {
   bg: string; // tailwind gradient osztályok, pl. "from-sky-200 to-blue-300"
   onClick: () => void;
   big?: boolean;
+  /** Nehéz feladat – 🔥 jelvény, 2 csillagot ér. */
+  hard?: boolean;
 }
 
 /** Nagy, képes menücsempe. A felirat csak a felnőtteknek segítség – a gyerek meghallgatja. */
-export function BigTile({ emoji, label, bg, onClick, big = false }: Props) {
+export function BigTile({ emoji, label, bg, onClick, big = false, hard = false }: Props) {
   const { handlers, consumeLongPress } = useLongPress(() => speak(label, { remember: false }));
   return (
     <div
@@ -30,6 +32,11 @@ export function BigTile({ emoji, label, bg, onClick, big = false }: Props) {
         big ? 'min-h-[180px]' : 'min-h-[140px]'
       }`}
     >
+      {hard && (
+        <span className="absolute left-2 top-2 flex items-center rounded-full border-2 border-white bg-orange-400 px-2 py-0.5 shadow">
+          <span className="emoji text-lg">🔥⭐⭐</span>
+        </span>
+      )}
       <span className={`emoji ${big ? 'text-8xl' : 'text-6xl sm:text-7xl'}`}>{emoji}</span>
       <span className="text-center text-sm font-extrabold text-slate-700/80 sm:text-base">{label}</span>
       <button

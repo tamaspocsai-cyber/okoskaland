@@ -139,6 +139,11 @@ textarea {
 .anim-merge-left { animation: merge-left 0.7s ease-in forwards; }
 .anim-merge-right { animation: merge-right 0.7s ease-in forwards; }
 
+@keyframes shrink {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
 @keyframes hand-glow {
   50% { opacity: 0.15; }
 }

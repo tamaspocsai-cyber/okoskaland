@@ -3,14 +3,15 @@ import { shuffle } from '../lib/random';
 
 /** Általános műveltség & környezetismeret feladatbank. */
 
-export type KnowledgeTopic = 'animals' | 'weather' | 'space' | 'traffic' | 'everyday';
+export type KnowledgeTopic = 'animals' | 'weather' | 'space' | 'traffic' | 'everyday' | 'tricky';
 
-export const TOPICS: { topic: KnowledgeTopic | 'all'; emoji: string; label: string }[] = [
+export const TOPICS: { topic: KnowledgeTopic | 'all'; emoji: string; label: string; hard?: boolean }[] = [
   { topic: 'animals', emoji: '🦁', label: 'Állatvilág' },
   { topic: 'weather', emoji: '🌦️', label: 'Évszakok és időjárás' },
   { topic: 'space', emoji: '🪐', label: 'Égitestek és a Föld' },
   { topic: 'traffic', emoji: '🚦', label: 'Közlekedés' },
   { topic: 'everyday', emoji: '🧺', label: 'Mindennapok' },
+  { topic: 'tricky', emoji: '🤨', label: 'Igaz vagy nem igaz? Beugratós kérdések', hard: true },
   { topic: 'all', emoji: '🎲', label: 'Mindenből egy kicsit' },
 ];
 
@@ -20,6 +21,20 @@ interface Item {
   scene?: string;
   /** Az első válasz a helyes – a sorrendet a program keveri össze. */
   choices: [emoji: string, label: string][];
+  explain?: string;
+}
+
+const TRUE: [string, string] = ['👍', 'igaz'];
+const FALSE: [string, string] = ['👎', 'nem igaz'];
+/** Igaz/hamis állítás: a helyes válasz kerül előre. */
+function tf(prompt: string, scene: string, isTrue: boolean, explain: string): Item {
+  return {
+    topic: 'tricky',
+    prompt: `Igaz vagy nem igaz? ${prompt}`,
+    scene,
+    choices: isTrue ? [TRUE, FALSE] : [FALSE, TRUE],
+    explain,
+  };
 }
 
 const BANK: Item[] = [
@@ -68,18 +83,43 @@ const BANK: Item[] = [
   { topic: 'everyday', prompt: 'Melyik gyümölcs sárga és hosszúkás?', choices: [['🍌', 'banán'], ['🍎', 'alma'], ['🍇', 'szőlő']] },
   { topic: 'everyday', prompt: 'Mivel vágjuk a papírt?', scene: '📄', choices: [['✂️', 'olló'], ['🥄', 'kanál'], ['🧦', 'zokni']] },
   { topic: 'everyday', prompt: 'Mit csinálunk este, amikor fáradtak vagyunk?', scene: '🌙', choices: [['🛏️', 'alszunk'], ['🏊', 'úszunk'], ['⚽', 'focizunk']] },
+
+  // ── Beugratós: igaz vagy nem igaz? ──────────────────────
+  tf('A pingvin tud repülni.', '🐧', false, 'A pingvin madár, de nem tud repülni. Viszont nagyon ügyesen úszik!'),
+  tf('A bálna egy hal.', '🐳', false, 'A bálna nem hal, hanem emlős. Levegőt vesz a víz felszínén.'),
+  tf('A pók rovar.', '🕷️', false, 'A póknak nyolc lába van, a rovaroknak csak hat. Ezért a pók nem rovar.'),
+  tf('A Nap is egy csillag.', '☀️', true, 'Így van! A Nap egy hatalmas csillag, csak nagyon közel van hozzánk.'),
+  tf('A Hold saját magától világít.', '🌙', false, 'A Hold nem világít magától, a Nap fényét veri vissza.'),
+  tf('A denevér madár.', '🦇', false, 'A denevér emlős, pedig tud repülni!'),
+  tf('A béka kicsi korában ebihal, és a vízben úszkál.', '🐸', true, 'Így van! A békák ebihalként kezdik az életüket.'),
+  tf('A jég megfagyott víz.', '🧊', true, 'Így van! Ha a víz nagyon lehűl, jéggé fagy.'),
+  tf('A hóember nyáron is megmarad a napsütésben.', '⛄☀️', false, 'A melegben a hóember elolvad.'),
+  tf('A tehén tojást tojik.', '🐄', false, 'A tehén nem tojik tojást, hanem tejet ad. Tojást a tyúk tojik.'),
+  tf('Egy hétben hét nap van.', '📅', true, 'Így van! Hétfő, kedd, szerda, csütörtök, péntek, szombat, vasárnap.'),
+  tf('A Föld gömbölyű, mint egy labda.', '🌍', true, 'Így van! A Földünk gömb alakú.'),
+  tf('A kígyónak négy lába van.', '🐍', false, 'A kígyónak egyáltalán nincs lába, a hasán csúszik.'),
+  tf('Télen minden fa zöld.', '🌳❄️', false, 'A lombos fák ősszel elhullatják a leveleiket. Télen csak a fenyő marad zöld.'),
+  tf('A zsiráf a legmagasabb állat.', '🦒', true, 'Így van! A zsiráf a hosszú nyakával a legmagasabb állat.'),
+  tf('A pillangó először hernyó volt.', '🦋', true, 'Így van! A hernyóból báb lesz, a bábból pillangó.'),
+  { topic: 'tricky', prompt: 'Figyelj! Melyik NEM gyümölcs?', choices: [['🥕', 'répa'], ['🍎', 'alma'], ['🍐', 'körte']], explain: 'A répa zöldség.' },
+  { topic: 'tricky', prompt: 'Figyelj! Melyik NEM jármű?', choices: [['🏠', 'ház'], ['🚲', 'bicikli'], ['🛴', 'roller']], explain: 'A ház nem tud menni, abban lakunk.' },
+  { topic: 'tricky', prompt: 'Figyelj! Melyik állat NEM a vízben él?', choices: [['🐫', 'teve'], ['🐟', 'hal'], ['🐙', 'polip']], explain: 'A teve a sivatagban él.' },
+  { topic: 'tricky', prompt: 'Figyelj! Melyik állatnak NINCS szárnya?', choices: [['🐢', 'teknős'], ['🦋', 'pillangó'], ['🦆', 'kacsa']], explain: 'A teknősnek páncélja van, nem szárnya.' },
 ];
 
 function toQuestion(item: Item, idx: number): Question {
-  const choices = shuffle(
-    item.choices.map(([emoji, label], i) => ({ id: `c${i}`, emoji, label })),
-  );
+  const mapped = item.choices.map(([emoji, label], i) => ({ id: `c${i}`, emoji, label }));
+  // igaz/hamis kérdésnél mindig ugyanott legyen a 👍 és a 👎
+  const isTrueFalse = item.choices.some(([e]) => e === '👍');
+  const choices = isTrueFalse ? mapped.sort((a) => (a.emoji === '👍' ? -1 : 1)) : shuffle(mapped);
   return {
     id: `k${idx}`,
     prompt: item.prompt,
     visual: item.scene ? { kind: 'scene', emojis: item.scene } : undefined,
     choices,
     correctId: 'c0',
+    explain: item.explain,
+    stars: item.topic === 'tricky' ? 2 : 1,
   };
 }
 

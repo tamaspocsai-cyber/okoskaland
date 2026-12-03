@@ -18,6 +18,10 @@ interface Props {
 /**
  * Általános kvízmotor: felolvassa a feladatot, kezeli a jó/rossz választ,
  * csillagot ad, és vár, ha kincsesláda nyílik.
+ *
+ * Jutalom: első próbálkozásra a feladat teljes értéke (nehéz feladat: 2 csillag).
+ * Hiba után 1 csillag – kivéve a kétválaszos (igaz/hamis) kérdéseket, ott 0,
+ * hogy ne érje meg találgatni.
  */
 export function QuizRunner({ next, limit, onDone }: Props) {
   const game = useGame();
@@ -31,9 +35,15 @@ export function QuizRunner({ next, limit, onDone }: Props) {
   const [faded, setFaded] = useState<string[]>([]);
   const [solvedId, setSolvedId] = useState<string | null>(null);
   const [waitChest, setWaitChest] = useState(false);
+  const [ready, setReady] = useState(false); // memóriajátéknál a képek eltűnése után
+  const mistakes = useRef(0);
   const doneCount = useRef(0);
   const timers = useRef<number[]>([]);
   const sawChest = useRef(false);
+
+  const needsReady = q.visual?.kind === 'memory';
+  const showChoices = !needsReady || ready;
+  const worth = q.stars ?? 1;
 
   const later = (fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms));
@@ -57,10 +67,12 @@ export function QuizRunner({ next, limit, onDone }: Props) {
       onDoneRef.current?.();
       return;
     }
+    mistakes.current = 0;
     setQ(nextRef.current());
     setShaking([]);
     setFaded([]);
     setSolvedId(null);
+    setReady(false);
   };
   const advanceRef = useRef(advance);
   advanceRef.current = advance;
@@ -85,11 +97,16 @@ export function QuizRunner({ next, limit, onDone }: Props) {
       setSolvedId(choice.id);
       sfx.correct();
       game.setMood('happy');
-      const chest = game.awardStar(rect);
-      speak(game.praise(), { remember: false });
+      const reward = mistakes.current === 0 ? worth : q.choices.length <= 2 ? 0 : 1;
+      const chest = reward > 0 ? game.awardStar(rect, reward) : false;
+      const lines = [reward > 0 ? game.praise() : 'Most már tudod!'];
+      if (mistakes.current === 0 && worth >= 2) lines.push('Ez két csillagot ér!');
+      if (q.explain) lines.push(q.explain);
+      speak(lines, { remember: false });
       if (chest) setWaitChest(true);
-      else later(() => advanceRef.current(), 2000);
+      else later(() => advanceRef.current(), 2000 + (q.explain ? q.explain.length * 75 : 0) + (worth >= 2 ? 900 : 0));
     } else {
+      mistakes.current += 1;
       sfx.wrong();
       game.setMood('encourage');
       setShaking((s) => [...s, choice.id]);
@@ -112,6 +129,16 @@ export function QuizRunner({ next, limit, onDone }: Props) {
     <div key={q.id} className="anim-fade flex flex-col items-center gap-5 sm:gap-7">
       <div className="flex items-center gap-4">
         <SpeakButton text={q.prompt} />
+        {worth >= 2 && (
+          <span
+            className="flex items-center gap-0.5 rounded-full border-4 border-white bg-orange-400 px-3 py-1 shadow-md"
+            aria-label="Nehéz feladat: két csillagot ér"
+            title="Nehéz feladat: 2 csillag"
+          >
+            <span className="emoji text-2xl">🔥</span>
+            <span className="emoji text-2xl">⭐⭐</span>
+          </span>
+        )}
         {limit && (
           <div className="flex gap-2" aria-hidden>
             {Array.from({ length: limit }, (_, i) => (
@@ -126,19 +153,21 @@ export function QuizRunner({ next, limit, onDone }: Props) {
         )}
       </div>
 
-      {q.visual && <QuizVisual visual={q.visual} />}
+      {q.visual && <QuizVisual visual={q.visual} onReady={() => setReady(true)} />}
 
-      <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
-        {q.choices.map((c) => (
-          <ChoiceCard
-            key={c.id}
-            choice={c}
-            status={statusOf(c)}
-            locked={solvedId !== null}
-            onSelect={(rect) => onSelect(c, rect)}
-          />
-        ))}
-      </div>
+      {showChoices && (
+        <div className="anim-fade flex flex-wrap justify-center gap-4 sm:gap-6">
+          {q.choices.map((c) => (
+            <ChoiceCard
+              key={c.id}
+              choice={c}
+              status={statusOf(c)}
+              locked={solvedId !== null}
+              onSelect={(rect) => onSelect(c, rect)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -6,7 +6,7 @@ export interface GameCtx {
   state: AppState;
   dispatch: Dispatch<Action>;
   /** Csillag jóváírása + repülő csillag animáció. true, ha új kincsesláda nyílt. */
-  awardStar: (from: DOMRect | null) => boolean;
+  awardStar: (from: DOMRect | null, amount?: number) => boolean;
   /** Épp látszik-e a kincsesláda (ilyenkor a kvíz vár). */
   chestOpen: boolean;
   setMood: (m: Mood) => void;

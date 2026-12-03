@@ -4,15 +4,33 @@ import { pick, randInt, shuffle, uid } from '../lib/random';
 
 /** Végtelenített matematikai feladatgenerátor (10-es / 20-as számkör). */
 
-export type MathKind = 'count' | 'add' | 'sub' | 'compare' | 'sequence';
+export type MathKind =
+  | 'count'
+  | 'add'
+  | 'sub'
+  | 'compare'
+  | 'sequence'
+  // nehezebb (🔥, 2 csillag)
+  | 'missing'
+  | 'twostep'
+  | 'balance'
+  | 'compareExpr'
+  | 'skip';
 
-export const MATH_KINDS: { kind: MathKind; emoji: string; label: string }[] = [
+export const MATH_KINDS: { kind: MathKind; emoji: string; label: string; hard?: boolean }[] = [
   { kind: 'count', emoji: '🐞', label: 'Számlálás' },
   { kind: 'add', emoji: '➕', label: 'Összeadás' },
   { kind: 'sub', emoji: '➖', label: 'Kivonás' },
   { kind: 'compare', emoji: '🐊', label: 'Kisebb, nagyobb, egyenlő' },
   { kind: 'sequence', emoji: '❓', label: 'Hiányzó szám' },
+  { kind: 'missing', emoji: '🕵️', label: 'Mennyi hiányzik?', hard: true },
+  { kind: 'twostep', emoji: '🔁', label: 'Kétlépéses történetek', hard: true },
+  { kind: 'balance', emoji: '⚖️', label: 'Mennyit ér egy kép?', hard: true },
+  { kind: 'compareExpr', emoji: '🧮', label: 'Krokodil fejszámolással', hard: true },
+  { kind: 'skip', emoji: '🐸', label: 'Ugráló számsorok', hard: true },
 ];
+
+export const HARD_MATH_KINDS = MATH_KINDS.filter((k) => k.hard).map((k) => k.kind);
 
 // name: alanyeset, acc: tárgyeset (pl. „kapsz még 2 almát”)
 const ITEMS = [
@@ -121,9 +139,174 @@ function sequenceQ(max: MaxNumber): Question {
   };
 }
 
-export function makeMathQuestion(max: MaxNumber, kind?: MathKind): Question {
-  const k = kind ?? pick(MATH_KINDS).kind;
+// ── Nehezebb feladatok ─────────────────────────────────────────
+
+/** Hiányzó tag: 3 + ? = 7, illetve 8 − ? = 3 */
+function missingQ(max: MaxNumber): Question {
+  const item = pick(ITEMS);
+  const total = randInt(3, max);
+  const a = randInt(1, total - 1);
+  const answer = total - a;
+  if (Math.random() < 0.5) {
+    return {
+      id: uid('mis'),
+      prompt: `Van ${a} ${item.name}. Hány ${item.acc} kell még kapnod, hogy ${total} legyen?`,
+      visual: { kind: 'missing', emoji: item.emoji, a, total, op: '+' },
+      ...numberChoices(answer, 1, max),
+      stars: 2,
+    };
+  }
+  return {
+    id: uid('mis'),
+    prompt: `Volt ${total} ${item.name}. Néhány elment, és ${a} maradt. Hány ment el?`,
+    visual: { kind: 'missing', emoji: item.emoji, a, total, op: '-' },
+    ...numberChoices(answer, 1, max),
+    stars: 2,
+  };
+}
+
+/** Kétlépéses történet: 5 + 3 − 2, illetve 7 − 4 + 2 */
+function twostepQ(max: MaxNumber): Question {
+  const item = pick(ITEMS);
+  if (Math.random() < 0.5) {
+    const a = randInt(1, max - 2);
+    const b = randInt(1, max - a);
+    const c = randInt(1, a + b - 1);
+    return {
+      id: uid('two'),
+      prompt: `Van ${a} ${item.name}. Kapsz még ${b} ${item.acc}, aztán ${c} elmegy. Hány marad?`,
+      visual: { kind: 'twostep', emoji: item.emoji, a, b, c, first: '+' },
+      ...numberChoices(a + b - c, 0, max),
+      stars: 2,
+    };
+  }
+  const a = randInt(3, max);
+  const b = randInt(1, a - 1);
+  const c = randInt(1, Math.max(1, max - (a - b)));
+  return {
+    id: uid('two'),
+    prompt: `Van ${a} ${item.name}. ${b} elmegy, aztán kapsz még ${c} ${item.acc}. Hány lesz?`,
+    visual: { kind: 'twostep', emoji: item.emoji, a, b, c, first: '-' },
+    ...numberChoices(a - b + c, 0, max),
+    stars: 2,
+  };
+}
+
+/** Képes „egyenlet”: két alma = 6 → egy alma = ? (néha két ismeretlennel) */
+function balanceQ(max: MaxNumber): Question {
+  const [x, y] = shuffle(ITEMS).slice(0, 2);
+  if (Math.random() < 0.5) {
+    const k = max === 10 ? 2 : pick([2, 3]);
+    const v = randInt(1, Math.floor(max / k));
+    return {
+      id: uid('bal'),
+      prompt: `${k === 2 ? 'Két' : 'Három'} egyforma ${x.name} együtt ${v * k}. Mennyit ér egy ${x.name}?`,
+      visual: {
+        kind: 'balance',
+        rows: [
+          { items: Array(k).fill(x.emoji), total: v * k },
+          { items: [x.emoji], total: '?' },
+        ],
+      },
+      ...numberChoices(v, 1, max),
+      stars: 2,
+    };
+  }
+  const xv = randInt(1, Math.floor(max / 2));
+  const yv = randInt(1, max - xv);
+  return {
+    id: uid('bal'),
+    prompt: `Két ${x.name} együtt ${2 * xv}. Egy ${x.name} és egy ${y.name} együtt ${xv + yv}. Mennyit ér egy ${y.name}?`,
+    visual: {
+      kind: 'balance',
+      rows: [
+        { items: [x.emoji, x.emoji], total: 2 * xv },
+        { items: [x.emoji, y.emoji], total: xv + yv },
+        { items: [y.emoji], total: '?' },
+      ],
+    },
+    ...numberChoices(yv, 1, max),
+    stars: 2,
+  };
+}
+
+function randomExpr(max: number): { text: string; value: number } {
+  const value = randInt(2, max - 1);
+  if (Math.random() < 0.5) {
+    const a = randInt(1, value - 1);
+    return { text: `${a} + ${value - a}`, value };
+  }
+  const a = randInt(value + 1, max);
+  return { text: `${a} − ${a - value}`, value };
+}
+
+/** Összehasonlítás fejben számolással: 3 + 4 ? 6 */
+function compareExprQ(max: MaxNumber): Question {
+  const left = randomExpr(max);
+  let right: { text: string; value: number };
+  const r = Math.random();
+  if (r < 0.3) {
+    // csavar: ugyanaz az érték, másképp felírva
+    right = randomExpr(max);
+    for (let i = 0; i < 20 && right.value !== left.value; i++) right = randomExpr(max);
+    if (right.value !== left.value) right = { text: String(left.value), value: left.value };
+  } else if (r < 0.65) {
+    const v = randInt(1, max);
+    right = { text: String(v), value: v };
+  } else {
+    right = randomExpr(max);
+  }
+  const [L, R] = Math.random() < 0.5 ? [left, right] : [right, left];
+  const symbol: '<' | '>' | '=' = L.value > R.value ? '>' : L.value < R.value ? '<' : '=';
+  return {
+    id: uid('cx'),
+    prompt: 'Melyik jel kell a két oldal közé? Előbb számold ki mindkét oldalt! A krokodil a többet akarja megenni!',
+    visual: { kind: 'compareExpr', left: L.text, right: R.text },
+    choices: shuffle([
+      { id: '>', label: 'nagyobb', symbol: '>' as const },
+      { id: '<', label: 'kisebb', symbol: '<' as const },
+      { id: '=', label: 'egyenlő', symbol: '=' as const },
+    ]),
+    correctId: symbol,
+    stars: 2,
+  };
+}
+
+/** Ugráló számsor: kettesével, hármasával, ötösével, visszafelé */
+function skipQ(max: MaxNumber): Question {
+  const steps = max === 10 ? [2, -1, -2] : [2, 3, 5, -1, -2, -3];
+  const step = pick(steps);
+  const len = 5;
+  const span = Math.abs(step) * (len - 1);
+  const lo = randInt(0, Math.max(0, max - span));
+  const start = step > 0 ? lo : lo + span;
+  const items: (number | null)[] = Array.from({ length: len }, (_, i) => start + i * step);
+  const hideIdx = randInt(0, len - 1);
+  const answer = items[hideIdx] as number;
+  items[hideIdx] = null;
+  return {
+    id: uid('skip'),
+    prompt: 'Figyeld meg, hogyan ugrálnak a számok! Melyik szám hiányzik?',
+    visual: { kind: 'sequence', items },
+    ...numberChoices(answer, 0, max),
+    stars: 2,
+  };
+}
+
+export function makeMathQuestion(max: MaxNumber, kind?: MathKind | 'hardmix'): Question {
+  const k: MathKind =
+    kind === 'hardmix' ? pick(HARD_MATH_KINDS) : kind ?? pick(MATH_KINDS).kind;
   switch (k) {
+    case 'missing':
+      return missingQ(max);
+    case 'twostep':
+      return twostepQ(max);
+    case 'balance':
+      return balanceQ(max);
+    case 'compareExpr':
+      return compareExprQ(max);
+    case 'skip':
+      return skipQ(max);
     case 'count':
       return countQ(max);
     case 'add':

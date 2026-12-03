@@ -11,7 +11,7 @@ const ISLANDS: { screen: Screen; name: string; emojis: string[]; color: string; 
     emojis: ['🔢', '🎲', '🍎'],
     color: 'from-orange-300 via-amber-300 to-yellow-300',
     shape: 'rounded-[48%_52%_45%_55%/55%_45%_55%_45%]',
-    offset: 'md:translate-y-8',
+    offset: 'md:translate-y-4',
   },
   {
     screen: 'explore',
@@ -27,7 +27,15 @@ const ISLANDS: { screen: Screen; name: string; emojis: string[]; color: string; 
     emojis: ['💡', '🧩', '🎨'],
     color: 'from-fuchsia-300 via-violet-400 to-purple-500',
     shape: 'rounded-[45%_55%_48%_52%/52%_48%_52%_48%]',
-    offset: 'md:translate-y-10',
+    offset: 'md:translate-y-4',
+  },
+  {
+    screen: 'logic',
+    name: 'Fejtörő Hegy',
+    emojis: ['🧠', '🧩', '🔍'],
+    color: 'from-rose-300 via-red-400 to-orange-500',
+    shape: 'rounded-[50%_50%_46%_54%/58%_58%_42%_42%]',
+    offset: 'md:-translate-y-4',
   },
 ];
 
@@ -86,7 +94,7 @@ export function MapScreen({ go, greet }: { go: (s: Screen) => void; greet: boole
         <span className="emoji anim-float absolute bottom-3 right-6 text-4xl" style={{ animationDelay: '1s' }}>
           🐳
         </span>
-        <div className="relative flex flex-col items-center justify-center gap-10 md:flex-row md:gap-6">
+        <div className="relative grid grid-cols-1 place-items-center gap-10 md:grid-cols-2 md:gap-x-6 md:gap-y-12">
           {ISLANDS.map((isl) => (
             <Island key={isl.screen} island={isl} onGo={() => go(isl.screen)} />
           ))}

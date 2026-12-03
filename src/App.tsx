@@ -17,6 +17,7 @@ import { MathScreen } from './screens/MathScreen';
 import { ExploreScreen } from './screens/ExploreScreen';
 import { AcademyScreen } from './screens/AcademyScreen';
 import { AlbumScreen } from './screens/AlbumScreen';
+import { LogicScreen } from './screens/LogicScreen';
 
 const PRAISE = ['Ügyes vagy!', 'Szuper!', 'Nagyon jó!', 'Hurrá, eltaláltad!', 'Fantasztikus!', 'Ez az!', 'Bravó!'];
 
@@ -51,15 +52,19 @@ export default function App() {
     if (m !== 'idle') moodTimer.current = window.setTimeout(() => setMoodState('idle'), 1900);
   }, []);
 
-  const awardStar = useCallback((from: DOMRect | null) => {
-    const progress = { ...stateRef.current.progress, stars: stateRef.current.progress.stars + 1 };
+  const awardStar = useCallback((from: DOMRect | null, amount = 1) => {
+    const progress = { ...stateRef.current.progress, stars: stateRef.current.progress.stars + amount };
     stateRef.current = { ...stateRef.current, progress };
-    dispatch({ type: 'ADD_STAR' });
+    dispatch({ type: 'ADD_STAR', amount });
 
     const x = from ? from.left + from.width / 2 : window.innerWidth / 2;
     const y = from ? from.top + from.height / 2 : window.innerHeight / 2;
-    flightId.current += 1;
-    setFlights((f) => [...f, { id: flightId.current, x, y }]);
+    const newFlights: Flight[] = [];
+    for (let i = 0; i < amount; i++) {
+      flightId.current += 1;
+      newFlights.push({ id: flightId.current, x: x + i * 30, y, delay: i * 250 });
+    }
+    setFlights((f) => [...f, ...newFlights]);
 
     const chest = pendingChests(progress) > 0;
     if (chest) setChestOpen(true);
@@ -122,6 +127,7 @@ export default function App() {
             {screen === 'math' && <MathScreen />}
             {screen === 'explore' && <ExploreScreen />}
             {screen === 'academy' && <AcademyScreen />}
+            {screen === 'logic' && <LogicScreen />}
             {screen === 'album' && <AlbumScreen />}
           </main>
           <Mascot
