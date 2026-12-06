@@ -45,6 +45,13 @@ npm run preview  # a build kipróbálása
 
 A `vite.config.ts`-ben a `base: './'` beállítás miatt bármilyen repónévvel működik.
 
+### Nethely (fő cím)
+
+Az app a **https://tudastar.digitalirattar.hu/okoskaland/** címen fut, a Tudástár választó oldaláról is elérhető.
+A `main` ágra küldött minden push után a `.github/workflows/nethely.yml` buildel, és SFTP-vel feltölti a Nethely
+`/tudastar/okoskaland` mappájába. Ehhez a repóban kell egy **`NETHELY_SFTP_PASSWORD`** titok
+(Settings → Secrets and variables → Actions). A feltöltő csak a saját almappájába ír.
+
 ## Tipp tablethez
 
 - Androidon ellenőrizd, hogy telepítve van-e a magyar hang: *Beállítások → Szövegfelolvasás → Google beszédszolgáltatás → magyar hangadatok*.

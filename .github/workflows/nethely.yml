@@ -1,0 +1,74 @@
+# Okos Kaland – build és feltöltés a Nethelyre: https://tudastar.digitalirattar.hu/okoskaland/
+# Minden main ágra küldött push után lefut; kézzel is indítható (Actions › Nethely › Run workflow).
+# Kötelező repó-titok: NETHELY_SFTP_PASSWORD (a Nethely „tudastar” SFTP-felhasználó jelszava).
+# A feltöltő csak a /tudastar/okoskaland mappába ír; a választó oldalt a tudastar/tudastar.github.io repó adja.
+name: Nethely
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nethely
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Függőségek és build
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run build
+          rm -rf site && cp -r dist site
+
+      - name: Feltöltés a Nethelyre (SFTP)
+        env:
+          TARGET: okoskaland
+          HOST: ${{ secrets.NETHELY_SFTP_HOST || 'ftp.nethely.hu' }}
+          PORT: ${{ secrets.NETHELY_SFTP_PORT || '22' }}
+          SFTP_USER: ${{ secrets.NETHELY_SFTP_USER || 'tudastar' }}
+          LFTP_PASSWORD: ${{ secrets.NETHELY_SFTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$LFTP_PASSWORD" ]; then
+            echo "::warning::Hiányzik a NETHELY_SFTP_PASSWORD titok, a Nethely-feltöltés kimarad."
+            exit 0
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp > /dev/null
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          ssh-keyscan -p "$PORT" "$HOST" >> ~/.ssh/known_hosts 2> /dev/null
+          SFTP="set sftp:connect-program 'ssh -a -x -o StrictHostKeyChecking=yes'; set net:max-retries 2; set net:timeout 30"
+          run_lftp() { lftp --env-password -u "$SFTP_USER" -p "$PORT" -e "$SFTP; $1; bye" "sftp://$HOST"; }
+          clean() { printf '%s\n' "$1" | sed 's#/$##' | grep -vxE '\.|\.\.|' || true; }
+
+          # Zár 1: a gyökérben ott kell lennie a Tudástár jelzőfájljának (= a /tudastar mappában vagyunk,
+          # nem a Digitális Irattár „/” mappájában).
+          root=$(clean "$(run_lftp 'cls -1a')")
+          if ! grep -qx '.tudastar-deploy' <<< "$root"; then
+            echo "::error::A távoli gyökérben nincs .tudastar-deploy, nem a Tudástár mappája. Feltöltés leállítva."
+            echo "$root" | head -20; exit 1
+          fi
+          # Zár 2: a saját almappa vagy nem létezik, vagy üres, vagy a saját jelzőfájlunk van benne.
+          if grep -qx "$TARGET" <<< "$root"; then
+            sub=$(clean "$(run_lftp "cd $TARGET; cls -1a")")
+            if [ -n "$sub" ] && ! grep -qx '.app-deploy' <<< "$sub"; then
+              echo "::error::A(z) $TARGET mappa nem üres, és nincs benne .app-deploy. Feltöltés leállítva."
+              echo "$sub" | head -20; exit 1
+            fi
+          fi
+
+          # Tükrözés csak a saját almappába; a --delete is csak azon belül töröl.
+          echo "Ez a mappa a(z) $TARGET app, a GitHub Actions tölti fel." > site/.app-deploy
+          run_lftp "mirror -R --delete --parallel=4 --verbose=1 site/ ./$TARGET/"
