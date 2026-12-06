@@ -27,7 +27,7 @@ npm run build    # éles build a dist/ mappába
 npm run preview  # a build kipróbálása
 ```
 
-## Közzététel GitHub Pages-en
+## Közzététel
 
 1. Hozz létre egy **publikus** GitHub repót (pl. `okos-kaland`), és töltsd fel ide a projektet a `main` ágra:
    ```bash
