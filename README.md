@@ -38,10 +38,7 @@ npm run preview  # a build kipróbálása
    git remote add origin https://github.com/<felhasznalonev>/okos-kaland.git
    git push -u origin main
    ```
-2. A repóban: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. A `main` ágra történő minden push után a `.github/workflows/deploy.yml` automatikusan buildel és publikál
-   (az **Actions** fülön követhető).
-4. Az alkalmazás címe: `https://<felhasznalonev>.github.io/okos-kaland/`
+2. A `main` ágra küldött minden push után a `.github/workflows/nethely.yml` buildel és feltölt (lásd lent).
 
 A `vite.config.ts`-ben a `base: './'` beállítás miatt bármilyen repónévvel működik.
 
